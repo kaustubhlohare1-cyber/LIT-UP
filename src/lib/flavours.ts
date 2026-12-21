@@ -9,6 +9,12 @@ import berrySweetLife from "@/assets/berry-sweet-lifestyle.png.asset.json";
 import jamunLife from "@/assets/jamun-lifestyle.png.asset.json";
 import blueCurrentLife from "@/assets/blue-current-lifestyle.png.asset.json";
 
+const LOVABLE_ASSET_ORIGIN = "https://litup-charge-flow.lovable.app";
+
+function photoUrl(path: string) {
+  return new URL(path, LOVABLE_ASSET_ORIGIN).href;
+}
+
 export type Flavour = {
   id: string;
   name: string;
@@ -28,8 +34,8 @@ export const FLAVOURS: Flavour[] = [
     taste: "Original energy flavour",
     description: "The signature LIT UP. Bold, balanced and built to fuel your day with steady, clean energy.",
     price: 99,
-    image: classic.url,
-    lifestyle: classicLife.url,
+    image: photoUrl(classic.url),
+    lifestyle: photoUrl(classicLife.url),
     hue: 85,
     chroma: 0.18,
   },
@@ -39,8 +45,8 @@ export const FLAVOURS: Flavour[] = [
     taste: "Refreshing berry + citrus blast",
     description: "An electrifying mix of blueberry and citrus for a crisp, focused charge.",
     price: 99,
-    image: blueCurrent.url,
-    lifestyle: blueCurrentLife.url,
+    image: photoUrl(blueCurrent.url),
+    lifestyle: photoUrl(blueCurrentLife.url),
     hue: 245,
     chroma: 0.2,
   },
@@ -50,8 +56,8 @@ export const FLAVOURS: Flavour[] = [
     taste: "Fresh crisp apple energy",
     description: "Real green apple extract for a sharp, refreshing pick-me-up.",
     price: 99,
-    image: apple.url,
-    lifestyle: appleLife.url,
+    image: photoUrl(apple.url),
+    lifestyle: photoUrl(appleLife.url),
     hue: 140,
     chroma: 0.22,
   },
@@ -61,8 +67,8 @@ export const FLAVOURS: Flavour[] = [
     taste: "Sweet mixed berry refreshment",
     description: "A juicy blend of raspberry, blueberry and blackberry for a sweet, smooth lift.",
     price: 99,
-    image: berrySweet.url,
-    lifestyle: berrySweetLife.url,
+    image: photoUrl(berrySweet.url),
+    lifestyle: photoUrl(berrySweetLife.url),
     hue: 350,
     chroma: 0.2,
   },
@@ -72,8 +78,8 @@ export const FLAVOURS: Flavour[] = [
     taste: "Indian fruit inspired flavour",
     description: "Bold jamun with a rich, fruity finish — a desi twist on clean energy.",
     price: 99,
-    image: jamun.url,
-    lifestyle: jamunLife.url,
+    image: photoUrl(jamun.url),
+    lifestyle: photoUrl(jamunLife.url),
     hue: 305,
     chroma: 0.2,
   },

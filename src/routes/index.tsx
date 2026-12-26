@@ -400,13 +400,43 @@ function Reviews() {
   useEffect(() => { setReviews(reviewStore.list()); }, []);
   const avg = useMemo(() => reviews.length ? (reviews.reduce((a, r) => a + r.rating, 0) / reviews.length) : 5, [reviews]);
 
-  const submit = (e: React.FormEvent) => {
+  const [submitting, setSubmitting] = useState(false);
+  const [postStatus, setPostStatus] = useState("");
+  const pendingReview = useRef<{ fingerprint: string; id: string } | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !text.trim()) return;
-    const r: Review = { id: "r" + Date.now(), name: name.trim(), text: text.trim(), rating, flavourId, ts: Date.now() };
-    reviewStore.add(r);
-    setReviews(reviewStore.list());
-    setName(""); setText(""); setRating(5);
+    if (submitting || !name.trim() || !text.trim()) return;
+    setSubmitting(true);
+    setPostStatus("");
+    const payload = { review: text.trim(), rating, flavour: flavourId };
+    const fingerprint = JSON.stringify(payload);
+    if (pendingReview.current?.fingerprint !== fingerprint) {
+      pendingReview.current = { fingerprint, id: crypto.randomUUID() };
+    }
+    const id = pendingReview.current.id;
+    try {
+      const response = await fetch("https://insightpulse-ai-lac.vercel.app/api/litup-reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, id }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result?.saved !== true) {
+        throw Error(result?.error || "Review syncing could not be confirmed. Try again later.");
+      }
+      if (!reviewStore.list().some(review => review.id === id)) {
+        reviewStore.add({ id, name: name.trim(), text: payload.review, rating, flavourId, ts: Date.now() });
+      }
+      setReviews(reviewStore.list());
+      setName(""); setText(""); setRating(5);
+      pendingReview.current = null;
+      setPostStatus("Review posted and sent to InsightPulse.");
+    } catch (error) {
+      setPostStatus(error instanceof Error ? error.message : "Review syncing could not be confirmed.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -439,6 +469,7 @@ function Reviews() {
 
         <form onSubmit={submit} className="mx-auto mt-10 grid max-w-2xl gap-3 rounded-2xl border border-white/10 bg-card/40 p-5">
           <h3 className="font-display text-xl">Drop your review</h3>
+          <p className="text-sm text-muted-foreground">Posting sends your review text, flavour and rating to InsightPulse for analysis. Only the summary is saved to Google Sheets. Please leave out personal details.</p>
           <div className="grid grid-cols-2 gap-3">
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Your name" className="rounded-lg bg-white/5 px-3 py-2 text-sm outline-none focus:bg-white/10" />
             <select value={flavourId} onChange={(e) => setFlavourId(e.target.value)} className="rounded-lg bg-white/5 px-3 py-2 text-sm outline-none">
@@ -454,8 +485,9 @@ function Reviews() {
                 </button>
               ))}
             </div>
-            <button type="submit" className="rounded-full bg-accent px-4 py-2 text-xs font-bold text-accent-foreground">Post Review</button>
+            <button type="submit" disabled={submitting} className="rounded-full bg-accent px-4 py-2 text-xs font-bold text-accent-foreground disabled:opacity-50">{submitting ? "Posting…" : "Post Review"}</button>
           </div>
+          {postStatus && <p role="status" className="text-sm">{postStatus}</p>}
         </form>
       </div>
     </section>
